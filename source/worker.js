@@ -17,7 +17,8 @@ async function install() {
   const active = await state();
   if (
     active.version === RELEASE.version ||
-    active.oldVersion === RELEASE.version
+    active.oldVersion === RELEASE.version ||
+    (active.blocked || []).includes(RELEASE.version)
   )
     throw Error("Reuse of published version");
   if (await caches.has(cache)) {
@@ -66,6 +67,7 @@ async function activate() {
     previous,
     oldVersion,
     healthy: false,
+    blocked: prior.blocked || [],
   });
   await self.clients.claim();
 }
@@ -103,7 +105,14 @@ async function handleMessage(e) {
       !(await caches.match(path("index.html"), { cacheName: s.previous }))
     )
       return reply(false);
-    await commit({ current: s.previous, version: s.oldVersion, healthy: true });
+    // The deployment may still point at the failed (or manually rejected)
+    // release. Never retry that version after a successful rollback.
+    await commit({
+      current: s.previous,
+      version: s.oldVersion,
+      healthy: true,
+      blocked: [...new Set([...(s.blocked || []), s.version])],
+    });
     return reply(true);
   }
   reply(false);
