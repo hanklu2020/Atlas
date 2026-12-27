@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://community-api.coinmetrics.io https://bitview.space; frame-src https://axeladlerjr.com; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101722" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="atlas-preview" content="read-only" />
+    <meta name="atlas-version" content="__VERSION__" />
+    <title>Atlas</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="appShell">
+      <header>
+        <h1>Atlas</h1>
+        <small
+          ><button type="button" id="versionMenu" aria-label="版本與復原">
+            __VERSION__
+          </button></small
+        ><output id="readout" aria-label="圖表讀數" hidden></output>
+      </header>
+      <dialog id="versions" aria-labelledby="versionTitle">
+        <form method="dialog">
+          <h2 id="versionTitle">Atlas __VERSION__</h2>
+          <p id="versionStatus" role="status">檢查版本中…</p>
+          <p>切換版本會保存研究設定並重新載入。臨時登入請先登出。</p>
+          <div class="controls">
+            <button id="returnVersion" type="button" disabled>回上一版</button>
+            <button id="useVersion" type="button" disabled>啟用新版</button>
+            <button autofocus>關閉</button>
+          </div>
+        </form>
+      </dialog>
+      <main id="workspace">
+        <div id="indexRange" hidden>
+          <input type="date" id="indexFrom" aria-label="開始日期" /><span
+            >至</span
+          ><input type="date" id="indexTo" aria-label="結束日期" /><button
+            id="indexLock"
+            aria-label="鎖定共用時間區間"
+            title="鎖定共用時間區間"
+            aria-pressed="false"
+          ></button>
+        </div>
+        <nav id="indexnav" hidden aria-label="美股指數">
+          <button id="breadth">Breadth</button
+          ><button id="compare">Compare</button
+          ><button id="spx">S&amp;P 500</button
+          ><button id="ndx">Nasdaq 100</button><button id="sox">SOX</button>
+        </nav>
+        <nav id="metricnav" aria-label="指標">
+          <button id="mvrv">MVRV</button><button id="aviv">AVIV</button>
+        </nav>
+        <nav id="chartsnav" aria-label="分析圖表">
+          <button id="embed">Trend</button
+          ><button id="cycles">Halving Cycles</button
+          ><button id="dist">Distribution</button>
+        </nav>
+        <div id="workspaceBody">
+          <div id="placeholder" hidden>電能研究尚未開放</div>
+          <section id="spPanel" hidden>
+            <div id="spLogin" hidden>
+              <strong>連接私人 Atlas-Data</strong
+              ><span
+                >建立僅 Atlas-Data 的 Fine-grained token，Contents:
+                Read-only。</span
+              ><a
+                href="https://github.com/settings/personal-access-tokens/new"
+                target="_blank"
+                rel="noopener noreferrer"
+                >建立 GitHub Token</a
+              ><input
+                id="spToken"
+                type="password"
+                placeholder="github_pat_…"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              /><label
+                ><input id="spRemember" type="checkbox" /> 此裝置記住
+                Token（以明文儲存，僅限私人裝置）</label
+              ><button id="spConnect">連接</button>
+            </div>
+            <div id="spInfo" role="status"></div>
+            <div id="spButtons" hidden>
+              <strong id="spLabel"></strong
+              ><button
+                id="compareAdd"
+                hidden
+                aria-label="新增或管理股票"
+                title="新增或管理股票"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="19"
+                  height="19"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg></button
+              ><button id="spReset" aria-label="全期間" title="全期間">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="19"
+                  height="19"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" />
+                </svg></button
+              ><button
+                id="spTip"
+                aria-label="文字提示"
+                title="文字提示"
+                aria-pressed="false"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="19"
+                  height="19"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5" />
+                </svg></button
+              ><button
+                id="spMeta"
+                aria-label="資料資訊"
+                title="資料資訊"
+                aria-pressed="false"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="19"
+                  height="19"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v6m0-10h.01" />
+                </svg></button
+              ><button id="spRefresh" aria-label="更新" title="更新">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="19"
+                  height="19"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 14-2l1 6M4 12l1 6a8 8 0 0 0 14-2"
+                  />
+                </svg></button
+              ><button id="spDisconnect" aria-label="登出" title="登出">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="19"
+                  height="19"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M10 4H4v16h6m4-12 4 4-4 4m-5-4h11" />
+                </svg>
+              </button>
+            </div>
+            <div id="comparePanel" hidden>
+              <form id="compareForm">
+                <input
+                  id="compareTicker"
+                  placeholder="股票 / ETF / BTC-USD"
+                  aria-label="股票代號"
+                  maxlength="12"
+                  autocapitalize="characters"
+                  autocomplete="off"
+                /><button type="submit">新增</button>
+              </form>
+              <div id="compareList"></div>
+              <div id="compareStatus" role="status"></div>
+              <a
+                id="compareWorkflow"
+                hidden
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://github.com/hanklu2020/Atlas-Data/actions/workflows/update-compare-stocks.yml"
+                >開啟私人資料下載工作流程</a
+              >
+            </div>
+            <nav id="goldRange" hidden aria-label="黃金歷史區間">
+              <button data-period="ALL">ALL</button
+              ><button data-period="1971">1971</button
+              ><button data-period="2003">2003</button
+              ><button data-period="2006">2006</button>
+            </nav>
+            <div
+              id="spPlot"
+              data-gesture="chart"
+              hidden
+              role="img"
+              aria-label="指數日 K 與市場寬度同步圖"
+            ></div>
+            <footer id="spCredit" hidden>
+              Yahoo Finance · EODHD · Investing.com (historical) · Alpaca SIP ·
+              Wikipedia-derived membership (CC BY-SA)
+            </footer>
+          </section>
+          <p id="status" role="status"></p>
+          <iframe
+            id="chart"
+            data-gesture="embed"
+            title="MVRV 圖表"
+            referrerpolicy="strict-origin-when-cross-origin"
+            hidden
+          ></iframe>
+          <section id="analysis">
+            <h2 id="heading"></h2>
+            <div id="ranges" class="controls">
+              <button id="all">All history</button
+              ><button id="four">Last 4 years</button>
+            </div>
+            <div id="summary"></div>
+            <div
+              id="plot"
+              data-gesture="chart"
+              role="img"
+              aria-label="MVRV analysis chart"
+            ></div>
+            <div id="detail" aria-live="polite"></div>
+          </section>
+          <footer id="footer">
+            <a id="original" target="_blank" rel="noopener noreferrer"
+              >資料來源</a
+            ><button id="reload" style="flex: 0 0 auto">重新載入</button>
+          </footer>
+        </div>
+      </main>
+      <nav id="assetnav" aria-label="資產">
+        <button id="bitcoin">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M9 4v16M13 4v3m0 10v3M6 7h8a3 3 0 0 1 0 6H6m8 0a3 3 0 0 1 0 6H6"
+            /></svg
+          >Bitcoin
+        </button>
+        <button id="sp500">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 3v18h18M6 15l5-5 4 3 6-8" /></svg
+          >美股指數
+        </button>
+        <button id="energy">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m13 2-8 12h7l-1 8 8-12h-7z" /></svg
+          >電能
+        </button>
+        <button id="gold">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 7-4 11h20L18 7zM6 7h12" /></svg
+          >黃金
+        </button>
+      </nav>
+    </div>
+    <script src="boot.js"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"
+      integrity="sha384-pPi0zxBAoDu6+JXW/C68UZLvBUUtU+7zonhif43rqj7pxsGyqyqzcian2Rj37Rss"
+      crossorigin="anonymous"
+    ></script>
+    <script src="contracts.js"></script>
+    <script src="data.js"></script>
+    <script src="analysis.js"></script>
+    <script src="bitcoin.js"></script>
+    <script src="charts.js"></script>
+    <script src="equities.js"></script>
+    <script src="compare.js"></script>
+    <script src="gold.js"></script>
+    <script src="research.js"></script>
+    <script src="state.js"></script>
+    <script src="updates.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
